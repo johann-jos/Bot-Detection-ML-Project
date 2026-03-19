@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XGBoost Bot Detection | Sentient AI</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="brand">
+                <div class="logo-box"></div>
+                <div class="brand-text">
+                    <span class="brand-title">Sentient AI</span>
+                    <span class="brand-sub">Cloud Administration</span>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item " data-tab="dashboard">
+                    <i>📊</i> Dashboard
+                </li>
+                <li class="nav-item" data-tab="sessions">
+                    <i>🌐</i> Sessions
+                </li>
+                <li class="nav-item" data-tab="model">
+                    <i>🧠</i> Model Metrics
+                </li>
+                <li class="nav-item active" data-tab="api">
+                    <i>⚡</i> API Playground
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="top-tabs">
+                    <div class="top-tab active">Digital Observatory</div>
+                    <div class="top-tab">Network</div>
+                    <div class="top-tab">Telemetry</div>
+                    <div class="top-tab">Intelligence</div>
+                </div>
+                <div class="top-actions">
+                    <div class="status-indicator">
+                        <span class="dot"></span> Online
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- API Tab -->
+                <section id="api" class="tab-pane active">
+                    <div class="pane-header">
+                        <h2>API Playground</h2>
+                        <p>Validate and fine-tune your bot detection models in real-time against the scoring engine.</p>
+                    </div>
+
+                    <div class="api-grid">
+                        <!-- Left: Editor -->
+                        <div class="glass-panel editor-panel">
+                            <div class="panel-header">
+                                <div class="preset-buttons">
+                                    <button class="preset-btn active" id="btn-human">Human Sample</button>
+                                    <button class="preset-btn" id="btn-bot">Scripted Attack</button>
+                                </div>
+                            </div>
+                            <div class="editor-container">
+                                <textarea id="json-input" spellcheck="false" class="code-editor"></textarea>
+                            </div>
+                            <div class="panel-footer">
+                                <button class="btn-primary" id="btn-send">
+                                    <i>▶</i> Send Request
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Results -->
+                        <div class="results-panel">
+                            <div class="glass-panel verdict-panel" id="verdict-card">
+                                <div class="verdict-icon" id="verdict-icon">❓</div>
+                                <h3 id="verdict-title">WAITING</h3>
+                                <p id="verdict-sub">Send a request to predict</p>
+
+                                <div class="metrics-row">
+                                    <div class="metric-box">
+                                        <div class="metric-label">PROBABILITY</div>
+                                        <div class="metric-value code-font" id="bot-score">0.0000</div>
+                                    </div>
+                                    <div class="metric-box">
+                                        <div class="metric-label">LATENCY</div>
+                                        <div class="metric-value code-font text-green" id="latency">0ms</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-panel feature-panel">
+                                <div class="panel-title">Extracted Features</div>
+                                <pre id="features-output" class="code-editor readonly">Awaiting inference...</pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dashboard Tab -->
+                <section id="dashboard" class="tab-pane">
+                    <div class="pane-header">
+                        <h2>Monitoring Dashboard</h2>
+                        <p>Real-time traffic overview and detection rates.</p>
+                    </div>
+                    <div class="metrics-row"
+                        style="width: 100%; justify-content: space-between; margin-bottom: 24px; border-top: none; padding-top: 0">
+                        <div class="glass-panel" style="flex:1; padding: 24px; text-align: center; margin-right: 16px;">
+                            <div class="metric-label">TOTAL SESSIONS (LATEST 50)</div>
+                            <div class="metric-value" id="dash-total" style="color: var(--accent-blue)">0</div>
+                        </div>
+                        <div class="glass-panel" style="flex:1; padding: 24px; text-align: center; margin-right: 16px;">
+                            <div class="metric-label">BOT TRAFFIC %</div>
+                            <div class="metric-value" id="dash-bot-pct" style="color: var(--status-red)">0%</div>
+                        </div>
+                        <div class="glass-panel" style="flex:1; padding: 24px; text-align: center;">
+                            <div class="metric-label">AVG LATENCY</div>
+                            <div class="metric-value" style="color: var(--status-green)">24ms</div>
+                        </div>
+                    </div>
+                    <div class="glass-panel" style="padding: 24px; height: 320px;">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- Model Metrics Tab -->
+                <section id="model" class="tab-pane">
+                    <div class="pane-header">
+                        <h2>Model Metrics & Training</h2>
+                        <p>Evaluation results for the XGBoost engine.</p>
+                    </div>
+                    <div class="api-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="glass-panel"
+                            style="padding: 24px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <h3
+                                style="margin-bottom: 24px; font-size: 14px; color: var(--text-secondary); text-transform: uppercase;">
+                                Confusion Matrix</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%">
+                                <div class="glass-panel"
+                                    style="padding: 20px; text-align: center; border-color: rgba(52, 199, 89, 0.3); background: var(--status-green-dim)">
+                                    <div class="metric-label">TRUE NEGATIVES</div>
+                                    <div class="code-font" style="font-size: 28px" id="metric-tn">0</div>
+                                </div>
+                                <div class="glass-panel"
+                                    style="padding: 20px; text-align: center; border-color: rgba(255, 59, 48, 0.3); background: var(--status-red-dim)">
+                                    <div class="metric-label">FALSE POSITIVES</div>
+                                    <div class="code-font" style="font-size: 28px" id="metric-fp">0</div>
+                                </div>
+                                <div class="glass-panel"
+                                    style="padding: 20px; text-align: center; border-color: rgba(255, 204, 0, 0.3); background: var(--status-yellow-dim)">
+                                    <div class="metric-label">FALSE NEGATIVES</div>
+                                    <div class="code-font" style="font-size: 28px" id="metric-fn">0</div>
+                                </div>
+                                <div class="glass-panel"
+                                    style="padding: 20px; text-align: center; border-color: rgba(52, 199, 89, 0.3); background: var(--status-green-dim)">
+                                    <div class="metric-label">TRUE POSITIVES</div>
+                                    <div class="code-font" style="font-size: 28px" id="metric-tp">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-panel" style="padding: 24px; display: flex; flex-direction: column;">
+                            <h3
+                                style="margin-bottom: 16px; font-size: 14px; color: var(--text-secondary); text-transform: uppercase;">
+                                Raw Performance Metrics</h3>
+                            <pre id="metrics-raw" class="code-editor readonly" style="flex: 1; padding:0"></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sessions Tab -->
+                <section id="sessions" class="tab-pane">
+                    <div class="pane-header">
+                        <h2>Session Explorer</h2>
+                        <p>Analyze historical telemetry records (Latest 50 sessions).</p>
+                    </div>
+                    <div class="glass-panel" style="overflow-x: auto; max-height: calc(100vh - 200px);">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+                            <thead style="position: sticky; top: 0; background: rgba(14, 19, 28, 0.95); z-index: 1;">
+                                <tr style="border-bottom: 1px solid var(--border-color);">
+                                    <th style="padding: 16px; color: var(--text-secondary); font-weight: 500;">SESSION
+                                        ID</th>
+                                    <th style="padding: 16px; color: var(--text-secondary); font-weight: 500;">BOT LABEL
+                                    </th>
+                                    <th style="padding: 16px; color: var(--text-secondary); font-weight: 500;">REQUESTS
+                                    </th>
+                                    <th style="padding: 16px; color: var(--text-secondary); font-weight: 500;">INTERVAL
+                                        CV</th>
+                                    <th style="padding: 16px; color: var(--text-secondary); font-weight: 500;">REQ / SEC
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessions-table-body">
+                                <tr>
+                                    <td colspan="5"
+                                        style="padding: 24px; text-align: center; color: var(--text-secondary)">Loading
+                                        API data...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="js/script.js?v=3"></script>
+</body>
+
+</html>
